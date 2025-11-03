@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutoriel Oscilloscope Fluke 190-504 III</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .course-info {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        
+        .oscilloscope-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .control-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: var(--light-color);
+            transition: all 0.3s ease;
+        }
+        
+        .control-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .control-item h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+        
+        .exercise {
+            background-color: #e9f7fe;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .quiz-question {
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            margin: 10px 0;
+        }
+        
+        .option {
+            margin: 8px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .feedback {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .correct-feedback {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .incorrect-feedback {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #004085;
+        }
+        
+        .interactive-area {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .simulation {
+            width: 100%;
+            height: 300px;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .waveform {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 19px,
+                    rgba(255,255,255,0.1) 19px,
+                    rgba(255,255,255,0.1) 20px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 19px,
+                    rgba(255,255,255,0.1) 19px,
+                    rgba(255,255,255,0.1) 20px
+                );
+        }
+        
+        .signal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .control-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .control-group select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--secondary-color);
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="course-info">
+            Dr. A. BLORFAN - Année académique 2024/2025
+        </div>
+        <h1>Tutoriel Interactif: Oscilloscope Portable Fluke 190-504 III</h1>
+        <p>Apprenez à utiliser cet oscilloscope portable professionnel grâce à ce tutoriel éducatif et interactif</p>
+    </header>
+    
+    <div class="section">
+        <h2>Présentation de l'oscilloscope Fluke 190-504 III</h2>
+        <p>L'oscilloscope portable Fluke 190-504 III est un instrument de mesure polyvalent utilisé pour visualiser et analyser des signaux électriques. Il combine les fonctionnalités d'un oscilloscope et d'un multimètre, ce qui le rend idéal pour les travaux de terrain et les diagnostics industriels.</p>
+        
+        <!-- Note: L'image sera chargée depuis le fichier fourni -->
+         <img src="images/FLUKE.jpg" alt="oscilloscope">
+        
+        <p>Cet appareil dispose de 4 canaux (CH1, CH2, CH3, CH4) et peut mesurer des tensions jusqu'à 1000V. Il est équipé d'un écran couleur et de fonctionnalités avancées comme l'enregistrement de données et les mesures automatiques.</p>
+    </div>
+    
+    <!-- Le reste du contenu reste inchangé -->
+    
+    <div class="section">
+        <h2>Fonctions principales et contrôles</h2>
+        <p>Voici les principales fonctions et contrôles de l'oscilloscope Fluke 190-504 III :</p>
+        
+        <div class="controls-grid">
+            <div class="control-item">
+                <h3>Boutons de canal (CH1-CH4)</h3>
+                <p>Activent/désactivent l'affichage de chaque canal et permettent de régler les paramètres de mesure.</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Bouton SCOPE</h3>
+                <p>Permet de basculer en mode oscilloscope pour visualiser les formes d'onde.</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Bouton METER</h3>
+                <p>Active le mode multimètre pour les mesures de tension, courant, résistance, etc.</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Bouton RECORDER</h3>
+                <p>Active le mode enregistreur de données pour capturer des signaux sur de longues périodes.</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Boutons de réglage (CH1 MENU, etc.)</h3>
+                <p>Ouvrent les menus de configuration pour chaque canal (couplage, atténuation, etc.).</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Bouton TRIGGER</h3>
+                <p>Configure le déclenchement pour stabiliser l'affichage des signaux.</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Boutons CURSORS</h3>
+                <p>Activent les curseurs de mesure pour des mesures précises entre deux points.</p>
+            </div>
+            
+            <div class="control-item">
+                <h3>Bouton AUTOSET</h3>
+                <p>Configure automatiquement l'oscilloscope pour afficher le signal de façon optimale.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Exercice interactif 1: Identification des contrôles</h2>
+        <div class="exercise">
+            <p>Testez vos connaissances sur les fonctions de l'oscilloscope Fluke 190-504 III :</p>
+            
+            <div class="quiz-question">
+                <p><strong>Question 1:</strong> Quel bouton permet de basculer en mode oscilloscope pour visualiser les formes d'onde?</p>
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, 'correct')">SCOPE</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">METER</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">RECORDER</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">AUTOSET</div>
+                </div>
+                <div class="feedback correct-feedback">
+                    ✓ Correct! Le bouton SCOPE permet de basculer en mode oscilloscope.
+                </div>
+                <div class="feedback incorrect-feedback">
+                    ✗ Incorrect. Le bouton SCOPE permet de basculer en mode oscilloscope.
+                </div>
+            </div>
+            
+            <div class="quiz-question">
+                <p><strong>Question 2:</strong> Combien de canaux cet oscilloscope possède-t-il?</p>
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">2 canaux</div>
+                    <div class="option" onclick="checkAnswer(this, 'correct')">4 canaux</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">8 canaux</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">1 canal</div>
+                </div>
+                <div class="feedback correct-feedback">
+                    ✓ Correct! Le Fluke 190-504 III dispose de 4 canaux (CH1 à CH4).
+                </div>
+                <div class="feedback incorrect-feedback">
+                    ✗ Incorrect. Le Fluke 190-504 III dispose de 4 canaux (CH1 à CH4).
+                </div>
+            </div>
+            
+            <div class="quiz-question">
+                <p><strong>Question 3:</strong> Quel bouton permet de configurer automatiquement l'oscilloscope pour afficher un signal?</p>
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">TRIGGER</div>
+                    <div class="option" onclick="checkAnswer(this, 'correct')">AUTOSET</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">CURSORS</div>
+                    <div class="option" onclick="checkAnswer(this, 'incorrect')">MENU</div>
+                </div>
+                <div class="feedback correct-feedback">
+                    ✓ Correct! Le bouton AUTOSET configure automatiquement l'oscilloscope.
+                </div>
+                <div class="feedback incorrect-feedback">
+                    ✗ Incorrect. Le bouton AUTOSET configure automatiquement l'oscilloscope.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Simulation interactive: Réglage de l'oscilloscope</h2>
+        <div class="interactive-area">
+            <p>Utilisez les contrôles ci-dessous pour ajuster l'affichage du signal sur l'oscilloscope simulé :</p>
+            
+            <div class="simulation">
+                <div class="waveform"></div>
+                <canvas id="signalDisplay" class="signal"></canvas>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="voltageRange">Plage de tension (V/div):</label>
+                    <select id="voltageRange" onchange="updateSignal()">
+                        <option value="0.1">0.1 V/div</option>
+                        <option value="0.2">0.2 V/div</option>
+                        <option value="0.5">0.5 V/div</option>
+                        <option value="1" selected>1 V/div</option>
+                        <option value="2">2 V/div</option>
+                        <option value="5">5 V/div</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="timeBase">Base de temps (ms/div):</label>
+                    <select id="timeBase" onchange="updateSignal()">
+                        <option value="0.1">0.1 ms/div</option>
+                        <option value="0.2">0.2 ms/div</option>
+                        <option value="0.5">0.5 ms/div</option>
+                        <option value="1" selected>1 ms/div</option>
+                        <option value="2">2 ms/div</option>
+                        <option value="5">5 ms/div</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="waveformType">Type de signal:</label>
+                    <select id="waveformType" onchange="updateSignal()">
+                        <option value="sine" selected>Sinusoïdal</option>
+                        <option value="square">Carré</option>
+                        <option value="triangle">Triangulaire</option>
+                        <option value="sawtooth">Dent de scie</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button onclick="resetSimulation()">Réinitialiser</button>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Exercice interactif 2: Mesures sur signal</h2>
+        <div class="exercise">
+            <p>Observez le signal ci-dessous et répondez aux questions :</p>
+            
+            <div class="simulation">
+                <div class="waveform"></div>
+                <canvas id="exerciseSignal" class="signal"></canvas>
+            </div>
+            
+            <div class="quiz-question">
+                <p><strong>Question 1:</strong> Quelle est approximativement l'amplitude crête à crête de ce signal?</p>
+                <div class="options">
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'incorrect')">2 V</div>
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'correct')">4 V</div>
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'incorrect')">6 V</div>
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'incorrect')">8 V</div>
+                </div>
+                <div class="feedback correct-feedback">
+                    ✓ Correct! L'amplitude crête à crête est d'environ 4 V (2 divisions × 2 V/div).
+                </div>
+                <div class="feedback incorrect-feedback">
+                    ✗ Incorrect. L'amplitude crête à crête est d'environ 4 V (2 divisions × 2 V/div).
+                </div>
+            </div>
+            
+            <div class="quiz-question">
+                <p><strong>Question 2:</strong> Quelle est approximativement la période de ce signal?</p>
+                <div class="options">
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'incorrect')">1 ms</div>
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'correct')">2 ms</div>
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'incorrect')">4 ms</div>
+                    <div class="option" onclick="checkMeasurementAnswer(this, 'incorrect')">8 ms</div>
+                </div>
+                <div class="feedback correct-feedback">
+                    ✓ Correct! La période est d'environ 2 ms (2 divisions × 1 ms/div).
+                </div>
+                <div class="feedback incorrect-feedback">
+                    ✗ Incorrect. La période est d'environ 2 ms (2 divisions × 1 ms/div).
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Applications pratiques</h2>
+        <p>L'oscilloscope Fluke 190-504 III est utilisé dans de nombreuses applications :</p>
+        <ul>
+            <li><strong>Diagnostic automobile :</strong> Analyse des signaux des capteurs et actionneurs</li>
+            <li><strong>Maintenance industrielle :</strong> Dépannage des systèmes de contrôle et automates</li>
+            <li><strong>Énergie renouvelable :</strong> Mesure des signaux dans les systèmes photovoltaïques et éoliens</li>
+            <li><strong>Télécommunications :</strong> Analyse des signaux de communication</li>
+            <li><strong>Recherche et développement :</strong> Prototypage et test de nouveaux circuits électroniques</li>
+        </ul>
+        
+        <div class="exercise">
+            <h3>Cas pratique : Dépannage d'un circuit de commande</h3>
+            <p>Imaginez que vous devez dépanner un circuit de commande qui ne fonctionne pas correctement. Vous suspectez un problème avec le signal d'horloge.</p>
+            <p><strong>Question :</strong> Quel serait votre processus de diagnostic avec l'oscilloscope Fluke 190-504 III?</p>
+            <textarea id="diagnosticProcess" rows="4" style="width: 100%; margin: 10px 0; padding: 10px; border-radius: 5px; border: 1px solid #ddd;"></textarea>
+            <button onclick="validateDiagnosticProcess()">Vérifier la réponse</button>
+            <div id="diagnosticFeedback" class="feedback" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Tutoriel créé pour l'apprentissage de l'oscilloscope portable Fluke 190-504 III</p>
+        <p>© 2023 - Tous droits réservés</p>
+    </footer>
+
+    <script>
+        // Fonction pour vérifier les réponses du quiz
+        function checkAnswer(element, result) {
+            // Réinitialiser toutes les options
+            const options = element.parentElement.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            // Masquer tous les feedbacks
+            const feedbacks = element.parentElement.parentElement.querySelectorAll('.feedback');
+            feedbacks.forEach(fb => {
+                fb.style.display = 'none';
+            });
+            
+            // Appliquer le style approprié
+            if (result === 'correct') {
+                element.classList.add('correct');
+                element.parentElement.parentElement.querySelector('.correct-feedback').style.display = 'block';
+            } else {
+                element.classList.add('incorrect');
+                element.parentElement.parentElement.querySelector('.incorrect-feedback').style.display = 'block';
+                
+                // Afficher également la bonne réponse
+                const correctOption = Array.from(options).find(opt => !opt.classList.contains('incorrect'));
+                if (correctOption) {
+                    correctOption.classList.add('correct');
+                }
+            }
+        }
+        
+        // Fonction pour vérifier les réponses des mesures
+        function checkMeasurementAnswer(element, result) {
+            checkAnswer(element, result);
+        }
+        
+        // Simulation de l'oscilloscope avec Canvas
+        function updateSignal() {
+            const voltageRange = parseFloat(document.getElementById('voltageRange').value);
+            const timeBase = parseFloat(document.getElementById('timeBase').value);
+            const waveformType = document.getElementById('waveformType').value;
+            
+            const canvas = document.getElementById('signalDisplay');
+            const ctx = canvas.getContext('2d');
+            
+            // Définir la taille du canvas
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+            
+            // Effacer le canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dessiner la grille de l'oscilloscope
+            drawGrid(ctx, width, height);
+            
+            // Dessiner le signal
+            ctx.strokeStyle = '#00ff00';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const points = 1000;
+            const amplitude = (height / 8) * (1 / voltageRange); // Ajuster l'amplitude selon V/div
+            const frequency = 1 / (timeBase * 10); // Ajuster la fréquence selon la base de temps
+            
+            for (let i = 0; i <= points; i++) {
+                const x = (i / points) * width;
+                const t = (i / points) * 10; // 10 divisions horizontales
+                
+                let y;
+                switch(waveformType) {
+                    case 'sine':
+                        y = centerY + amplitude * Math.sin(2 * Math.PI * frequency * t);
+                        break;
+                    case 'square':
+                        y = centerY + amplitude * (Math.sin(2 * Math.PI * frequency * t) >= 0 ? 1 : -1);
+                        break;
+                    case 'triangle':
+                        y = centerY + amplitude * (2 * Math.abs((t * frequency) % 1 - 0.5) - 0.5);
+                        break;
+                    case 'sawtooth':
+                        y = centerY + amplitude * ((t * frequency) % 1 - 0.5);
+                        break;
+                }
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+        }
+        
+        // Fonction pour dessiner la grille de l'oscilloscope
+        function drawGrid(ctx, width, height) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            
+            // Lignes verticales (divisions horizontales)
+            const divWidth = width / 10;
+            for (let i = 0; i <= 10; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * divWidth, 0);
+                ctx.lineTo(i * divWidth, height);
+                ctx.stroke();
+            }
+            
+            // Lignes horizontales (divisions verticales)
+            const divHeight = height / 8;
+            for (let i = 0; i <= 8; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, i * divHeight);
+                ctx.lineTo(width, i * divHeight);
+                ctx.stroke();
+            }
+            
+            // Ligne centrale horizontale
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+        }
+        
+        // Réinitialiser la simulation
+        function resetSimulation() {
+            document.getElementById('voltageRange').value = '1';
+            document.getElementById('timeBase').value = '1';
+            document.getElementById('waveformType').value = 'sine';
+            updateSignal();
+        }
+        
+        // Initialiser le signal d'exercice
+        function initExerciseSignal() {
+            const canvas = document.getElementById('exerciseSignal');
+            const ctx = canvas.getContext('2d');
+            
+            // Définir la taille du canvas
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+            
+            // Effacer le canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dessiner la grille de l'oscilloscope
+            drawGrid(ctx, width, height);
+            
+            // Dessiner le signal (sinusoïde avec amplitude de 2V crête à crête et période de 2ms)
+            ctx.strokeStyle = '#00ff00';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const points = 1000;
+            const amplitude = height / 8; // 2V avec réglage à 2V/div = 1 division
+            const frequency = 0.5; // Période de 2ms = 0.5 kHz
+            
+            for (let i = 0; i <= points; i++) {
+                const x = (i / points) * width;
+                const t = (i / points) * 10; // 10 divisions horizontales
+                const y = centerY + amplitude * Math.sin(2 * Math.PI * frequency * t);
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+        }
+        
+        // Valider le processus de diagnostic
+        function validateDiagnosticProcess() {
+            const answer = document.getElementById('diagnosticProcess').value.toLowerCase();
+            const feedback = document.getElementById('diagnosticFeedback');
+            
+            // Vérifier les mots-clés dans la réponse
+            const keywords = ['brancher', 'sonde', 'canal', 'réglage', 'base de temps', 'tension', 'déclenchement', 'mesurer', 'fréquence', 'amplitude'];
+            const foundKeywords = keywords.filter(keyword => answer.includes(keyword));
+            
+            if (foundKeywords.length >= 5) {
+                feedback.textContent = "✓ Excellente réponse! Votre processus de diagnostic est complet et méthodique.";
+                feedback.className = "feedback correct-feedback";
+                feedback.style.display = "block";
+            } else if (foundKeywords.length >= 3) {
+                feedback.textContent = "✓ Bonne réponse! Votre processus est correct mais pourrait être plus détaillé. Pensez à inclure: branchement des sondes, réglage de la base de temps et de la sensibilité verticale, configuration du déclenchement, et mesure des paramètres du signal.";
+                feedback.className = "feedback correct-feedback";
+                feedback.style.display = "block";
+            } else {
+                feedback.textContent = "✗ Votre réponse est incomplète. Un bon processus de diagnostic comprendrait: 1) Branchement de la sonde sur le circuit, 2) Réglage de la base de temps et de la sensibilité verticale, 3) Configuration du déclenchement pour stabiliser le signal, 4) Mesure de la fréquence et de l'amplitude du signal, 5) Comparaison avec les valeurs attendues.";
+                feedback.className = "feedback incorrect-feedback";
+                feedback.style.display = "block";
+            }
+        }
+        
+        // Redessiner la simulation lors du redimensionnement de la fenêtre
+        window.addEventListener('resize', function() {
+            updateSignal();
+            initExerciseSignal();
+        });
+        
+        // Initialiser la page
+        window.onload = function() {
+            updateSignal();
+            initExerciseSignal();
+        };
+    </script>
+</body>
+</html>
